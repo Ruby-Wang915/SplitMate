@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SplitMate｜誰欠誰？</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="logo">S</div>
+      <div>
+        <h1>SplitMate</h1>
+        <p>Who Owes Whom?</p>
+      </div>
+    </div>
+    <button id="resetBtn" class="ghost danger">重設資料</button>
+  </header>
+
+  <main class="container">
+    <section class="hero card">
+      <div>
+        <span class="eyebrow">SMART EXPENSE SPLITTER · V1.2</span>
+        <h2>吃的不一樣，也能精準分。</h2>
+        <p class="muted">
+          支援平均分帳、各自金額、品項分帳與服務費，最後自動整理誰要付誰。
+        </p>
+      </div>
+      <div class="hero-stat">
+        <span>目前總支出</span>
+        <strong id="heroTotal">$0</strong>
+        <small id="heroExpenseCount">0 筆消費</small>
+      </div>
+    </section>
+
+    <section class="grid two">
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <span class="step">STEP 1</span>
+            <h3>群組成員</h3>
+          </div>
+          <span id="memberCount" class="pill">0 人</span>
+        </div>
+
+        <div class="member-create">
+          <input id="memberInput" type="text" placeholder="朋友姓名，例如 Ruby" maxlength="30" />
+          <input id="memberLinkInput" type="text" placeholder="收款／轉帳連結（可稍後設定）" />
+          <button id="addMemberBtn" class="primary">加入</button>
+        </div>
+
+        <p class="hint small-gap">
+          收款連結只負責開啟網址或 App 連結；SplitMate 不會自動扣款，也不會驗證銀行交易。
+        </p>
+
+        <div id="memberList" class="member-list empty-state">尚未加入成員</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <span class="step">STEP 2</span>
+            <h3>新增消費</h3>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            消費名稱
+            <input id="expenseName" type="text" placeholder="例如：晚餐" maxlength="50" />
+          </label>
+
+          <label>
+            分帳方式
+            <select id="splitMode">
+              <option value="equal">平均分帳</option>
+              <option value="custom">各自金額</option>
+              <option value="itemized">品項分帳</option>
+            </select>
+          </label>
+
+          <label>
+            誰先付款？
+            <select id="payerSelect">
+              <option value="">請先加入成員</option>
+            </select>
+          </label>
+
+          <label id="baseAmountLabel">
+            餐點／消費金額
+            <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="1200" />
+          </label>
+        </div>
+
+        <div id="simpleSplitArea" class="participants-block">
+          <div class="participant-head">
+            <div>
+              <span id="participantTitle">哪些人有參與這筆消費？</span>
+              <small id="participantHint">平均分帳時，只要勾選有參與的人。</small>
+            </div>
+            <button id="selectAllBtn" class="text-btn" type="button">全部選取</button>
+          </div>
+          <div id="participantsList" class="participant-list empty-state">
+            請先建立群組成員
+          </div>
+          <div id="customTotalNote" class="custom-total-note hidden">
+            各自金額加總：<strong id="customTotal">$0</strong>
+          </div>
+        </div>
+
+        <div id="itemizedArea" class="participants-block hidden">
+          <div class="participant-head">
+            <div>
+              <span>品項清單</span>
+              <small>每個品項輸入金額，再勾選有吃／有使用的人。</small>
+            </div>
+            <button id="addItemBtn" class="text-btn" type="button">＋ 新增品項</button>
+          </div>
+
+          <div id="itemList" class="item-list"></div>
+
+          <div class="custom-total-note">
+            品項小計：<strong id="itemSubtotal">$0</strong>
+          </div>
+        </div>
+
+        <div class="participants-block service-block">
+          <div class="participant-head">
+            <div>
+              <span>服務費</span>
+              <small>服務費由這筆消費的所有參與者平均分攤。</small>
+            </div>
+          </div>
+
+          <div class="service-grid">
+            <label>
+              計算方式
+              <select id="serviceType">
+                <option value="none">無</option>
+                <option value="percent10">10%</option>
+                <option value="customPercent">自訂百分比</option>
+                <option value="fixed">固定金額</option>
+              </select>
+            </label>
+
+            <label id="serviceValueLabel" class="hidden">
+              <span id="serviceValueText">服務費</span>
+              <input id="serviceValue" type="number" min="0" step="0.01" placeholder="10" />
+            </label>
+
+            <div class="service-summary">
+              <span>服務費總額</span>
+              <strong id="serviceFeeTotal">$0</strong>
+            </div>
+
+            <div class="service-summary">
+              <span>本筆總額</span>
+              <strong id="grandTotal">$0</strong>
+            </div>
+          </div>
+        </div>
+
+        <button id="addExpenseBtn" class="primary full">新增這筆消費</button>
+        <p id="formMessage" class="form-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">
+        <div>
+          <span class="step">STEP 3</span>
+          <h3>消費紀錄</h3>
+        </div>
+        <span class="pill" id="expenseCount">0 筆</span>
+      </div>
+      <div id="expenseList" class="expense-list empty-state">還沒有消費紀錄</div>
+    </section>
+
+    <section class="grid two">
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <span class="step">STEP 4</span>
+            <h3>每人 Balance</h3>
+          </div>
+        </div>
+        <p class="hint">Balance = 實際付款 − 應付金額</p>
+        <div id="balanceList" class="balance-list empty-state">
+          加入消費後，這裡會顯示每個人的收付款狀態
+        </div>
+      </div>
+
+      <div class="card settlement-card">
+        <div class="section-title">
+          <div>
+            <span class="step">STEP 5</span>
+            <h3>轉帳 Checklist</h3>
+          </div>
+          <span id="settlementProgress" class="pill">0 / 0</span>
+        </div>
+        <p class="hint">完成轉帳後手動勾選「已轉帳」。</p>
+        <div id="settlementList" class="settlement-list empty-state">
+          尚無需要結算的款項
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>SplitMate V1.2 · 教學與專題原型</footer>
+  <script src="app.js"></script>
+</body>
+</html>
