@@ -24,7 +24,7 @@
         <span class="eyebrow">SMART EXPENSE SPLITTER · V1.2</span>
         <h2>Split fair. Stay friends.</h2>
         <p class="muted">
-        別讓友情卡在最後一筆帳。
+        別讓友情卡在最後一筆帳費。
         </p>
       </div>
       <div class="hero-stat">
@@ -34,13 +34,33 @@
       </div>
     </section>
 
-    <section class="workspace">
-      <div class="workspace-main">
+    <nav class="stepper" id="stepNav" aria-label="操作步驟">
+      <button class="stepper-button" type="button" data-step-target="1" aria-controls="stepPage1">
+        <span class="step-index">1</span><span class="stepper-label">群組成員</span>
+      </button>
+      <button class="stepper-button" type="button" data-step-target="2" aria-controls="stepPage2">
+        <span class="step-index">2</span><span class="stepper-label">新增消費</span>
+      </button>
+      <button class="stepper-button" type="button" data-step-target="3" aria-controls="stepPage3">
+        <span class="step-index">3</span><span class="stepper-label">消費紀錄</span>
+      </button>
+      <button class="stepper-button" type="button" data-step-target="4" aria-controls="stepPage4">
+        <span class="step-index">4</span><span class="stepper-label">每人 Balance</span>
+      </button>
+      <button class="stepper-button" type="button" data-step-target="5" aria-controls="stepPage5">
+        <span class="step-index">5</span><span class="stepper-label">轉帳 Checklist</span>
+      </button>
+      <button class="stepper-button" type="button" data-step-target="6" aria-controls="stepPage6">
+        <span class="step-index">6</span><span class="stepper-label">結算摘要</span>
+      </button>
+    </nav>
+
+    <section class="step-page" id="stepPage1" data-step-page="1" aria-labelledby="stepHeading1">
       <div class="card member-card">
         <div class="section-title">
           <div>
             <span class="step">STEP 1</span>
-            <h3>群組成員</h3>
+            <h3 id="stepHeading1">群組成員</h3>
           </div>
           <span id="memberCount" class="pill">0 人</span>
         </div>
@@ -57,12 +77,14 @@
 
         <div id="memberList" class="member-list empty-state">尚未加入成員</div>
       </div>
+    </section>
 
+    <section class="step-page" id="stepPage2" data-step-page="2" aria-labelledby="stepHeading2" hidden>
       <div class="card expense-form-card">
         <div class="section-title">
           <div>
             <span class="step">STEP 2</span>
-            <h3>新增消費</h3>
+            <h3 id="stepHeading2">新增消費</h3>
           </div>
         </div>
 
@@ -165,65 +187,74 @@
         <button id="addExpenseBtn" class="primary full">新增這筆消費</button>
         <p id="formMessage" class="form-message" aria-live="polite"></p>
       </div>
+    </section>
 
-      <section class="card expense-history-card">
+    <section class="step-page" id="stepPage3" data-step-page="3" aria-labelledby="stepHeading3" hidden>
+      <div class="card expense-history-card">
         <div class="section-title">
           <div>
             <span class="step">STEP 3</span>
-            <h3>消費紀錄</h3>
+            <h3 id="stepHeading3">消費紀錄</h3>
           </div>
           <span class="pill" id="expenseCount">0 筆</span>
         </div>
         <div id="expenseList" class="expense-list empty-state">還沒有消費紀錄</div>
-      </section>
       </div>
+    </section>
 
-      <aside class="workspace-aside">
-        <div class="aside-sticky">
-          <div class="card balance-card">
-            <div class="section-title">
-              <div>
-                <span class="step">STEP 4</span>
-                <h3>每人 Balance</h3>
-              </div>
-            </div>
-            <p class="hint">Balance = 實際付款 − 應付金額</p>
-            <div id="balanceList" class="balance-list empty-state">
-              加入消費後，這裡會顯示每個人的收付款狀態
-            </div>
-          </div>
-
-          <div class="card settlement-card">
-            <div class="section-title">
-              <div>
-                <span class="step">STEP 5</span>
-                <h3>轉帳 Checklist</h3>
-              </div>
-              <span id="settlementProgress" class="pill">0 / 0</span>
-            </div>
-            <p class="hint">完成轉帳後手動勾選「已轉帳」。</p>
-            <div id="settlementList" class="settlement-list empty-state">
-              尚無需要結算的款項
-            </div>
-          </div>
-
-          <div class="card summary-card">
-            <div class="section-title">
-              <div>
-                <span class="step">STEP 6</span>
-                <h3>複製結算摘要</h3>
-              </div>
-            </div>
-            <p class="hint">整理目前的轉帳對象、金額與完成狀態，方便分享給群組。</p>
-            <pre id="settlementSummary" class="summary-preview"></pre>
-            <button id="copySettlementBtn" class="primary full" type="button">
-              複製結算摘要
-            </button>
-            <p id="copySummaryMessage" class="copy-summary-message" aria-live="polite"></p>
+    <section class="step-page" id="stepPage4" data-step-page="4" aria-labelledby="stepHeading4" hidden>
+      <div class="card balance-card">
+        <div class="section-title">
+          <div>
+            <span class="step">STEP 4</span>
+            <h3 id="stepHeading4">每人 Balance</h3>
           </div>
         </div>
-      </aside>
+        <p class="hint">Balance = 實際付款 − 應付金額</p>
+        <div id="balanceList" class="balance-list empty-state">
+          加入消費後，這裡會顯示每個人的收付款狀態
+        </div>
+      </div>
     </section>
+
+    <section class="step-page" id="stepPage5" data-step-page="5" aria-labelledby="stepHeading5" hidden>
+      <div class="card settlement-card">
+        <div class="section-title">
+          <div>
+            <span class="step">STEP 5</span>
+            <h3 id="stepHeading5">轉帳 Checklist</h3>
+          </div>
+          <span id="settlementProgress" class="pill">0 / 0</span>
+        </div>
+        <p class="hint">完成轉帳後手動勾選「已轉帳」。</p>
+        <div id="settlementList" class="settlement-list empty-state">
+          尚無需要結算的款項
+        </div>
+      </div>
+    </section>
+
+    <section class="step-page" id="stepPage6" data-step-page="6" aria-labelledby="stepHeading6" hidden>
+      <div class="card summary-card">
+        <div class="section-title">
+          <div>
+            <span class="step">STEP 6</span>
+            <h3 id="stepHeading6">複製結算摘要</h3>
+          </div>
+        </div>
+        <p class="hint">整理目前的轉帳對象、金額與完成狀態，方便分享給群組。</p>
+        <pre id="settlementSummary" class="summary-preview"></pre>
+        <button id="copySettlementBtn" class="primary full" type="button">
+          複製結算摘要
+        </button>
+        <p id="copySummaryMessage" class="copy-summary-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <nav class="step-navigation" aria-label="步驟翻頁">
+      <button id="prevStepBtn" class="ghost" type="button" disabled>← 上一頁</button>
+      <span id="stepPageIndicator" class="step-page-indicator" aria-live="polite">STEP 1 / 6</span>
+      <button id="nextStepBtn" class="primary" type="button">下一頁 →</button>
+    </nav>
   </main>
 
   <footer>SplitMate V1.2</footer>

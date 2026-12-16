@@ -52,8 +52,15 @@ const settlementSummary = $("#settlementSummary");
 const copySettlementBtn = $("#copySettlementBtn");
 const copySummaryMessage = $("#copySummaryMessage");
 const resetBtn = $("#resetBtn");
+const stepButtons = [...document.querySelectorAll("[data-step-target]")];
+const stepPages = [...document.querySelectorAll("[data-step-page]")];
+const stepPageIndicator = $("#stepPageIndicator");
+const prevStepBtn = $("#prevStepBtn");
+const nextStepBtn = $("#nextStepBtn");
+const STEP_COUNT = stepPages.length;
 
 let draftItems = [];
+let currentStep = 1;
 
 function emptyState() {
   return {
@@ -1038,6 +1045,35 @@ function render() {
   renderServiceControls();
 }
 
+function showStep(step) {
+  currentStep = Math.min(STEP_COUNT, Math.max(1, step));
+
+  stepPages.forEach(page => {
+    page.hidden = Number(page.dataset.stepPage) !== currentStep;
+  });
+
+  stepButtons.forEach(button => {
+    if (Number(button.dataset.stepTarget) === currentStep) {
+      button.setAttribute("aria-current", "step");
+    } else {
+      button.removeAttribute("aria-current");
+    }
+  });
+
+  stepPageIndicator.textContent = `STEP ${currentStep} / ${STEP_COUNT}`;
+  prevStepBtn.disabled = currentStep === 1;
+  nextStepBtn.disabled = currentStep === STEP_COUNT;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+stepButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    showStep(Number(button.dataset.stepTarget));
+  });
+});
+prevStepBtn.addEventListener("click", () => showStep(currentStep - 1));
+nextStepBtn.addEventListener("click", () => showStep(currentStep + 1));
+
 addMemberBtn.addEventListener("click", addMember);
 memberInput.addEventListener("keydown", e => {
   if (e.key === "Enter") addMember();
@@ -1101,3 +1137,4 @@ resetBtn.addEventListener("click", () => {
 
 addDraftItem();
 render();
+showStep(currentStep);
