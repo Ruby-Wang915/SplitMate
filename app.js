@@ -48,6 +48,9 @@ const heroExpenseCount = $("#heroExpenseCount");
 const balanceList = $("#balanceList");
 const settlementList = $("#settlementList");
 const settlementProgress = $("#settlementProgress");
+const settlementSummary = $("#settlementSummary");
+const copySettlementBtn = $("#copySettlementBtn");
+const copySummaryMessage = $("#copySummaryMessage");
 const resetBtn = $("#resetBtn");
 
 let draftItems = [];
@@ -188,6 +191,7 @@ function cssEscape(value) {
 function showMessage(message, ok=false) {
   formMessage.textContent = message;
   formMessage.style.color = ok ? "#16835b" : "";
+  formMessage.classList.toggle("success", Boolean(message && ok));
 }
 
 function addMember() {
@@ -224,6 +228,8 @@ function removeMember(name) {
     alert("這位成員已經出現在消費紀錄中，請先刪除相關消費。");
     return;
   }
+
+  if (!confirm(`確定要刪除成員「${name}」嗎？`)) return;
 
   state.members = state.members.filter(m => m !== name);
   delete state.paymentLinks[name];
@@ -405,6 +411,8 @@ function addDraftItem() {
 }
 
 function removeDraftItem(id) {
+  if (!confirm("確定要刪除這個品項嗎？")) return;
+
   draftItems = draftItems.filter(item => item.id !== id);
   if (draftItems.length === 0) addDraftItem();
   renderItemList();
@@ -560,6 +568,20 @@ function updateTotals() {
   grandTotal.textContent = money(round2(base.baseAmount + fee));
 }
 
+function resetExpenseForm() {
+  expenseName.value = "";
+  expenseAmount.value = "";
+  payerSelect.value = "";
+  splitMode.value = "equal";
+  serviceType.value = "none";
+  serviceValue.value = "";
+  draftItems = [];
+  addDraftItem();
+  renderServiceControls();
+  renderSplitArea();
+  updateTotals();
+}
+
 function addExpense() {
   showMessage("");
 
@@ -654,13 +676,7 @@ function addExpense() {
   });
 
   state.completedSettlements = {};
-
-  expenseName.value = "";
-  expenseAmount.value = "";
-  serviceType.value = "none";
-  serviceValue.value = "";
-  draftItems = [];
-  addDraftItem();
+  resetExpenseForm();
 
   saveState();
   render();
@@ -670,6 +686,10 @@ function addExpense() {
 }
 
 function deleteExpense(id) {
+  const expense = state.expenses.find(item => item.id === id);
+  if (!expense) return;
+  if (!confirm(`確定要刪除消費「${expense.name}」嗎？`)) return;
+
   state.expenses = state.expenses.filter(expense => expense.id !== id);
   state.completedSettlements = {};
   saveState();
@@ -739,6 +759,74 @@ function calculateSettlements(balances) {
 
 function settlementKey(s) {
   return `${s.from}__${s.to}__${round2(s.amount)}`;
+}
+
+function getSettlementSummary() {
+  const settlements = calculateSettlements(calculateBalances());
+
+  if (settlements.length === 0) {
+    return state.expenses.length === 0
+      ? "SplitMate 結算摘要\n尚無消費紀錄，尚未產生結算款項。"
+      : "SplitMate 結算摘要\n目前已結清，無需轉帳。";
+  }
+
+  const completedCount = settlements.filter(
+    settlement => state.completedSettlements[settlementKey(settlement)]
+  ).length;
+  const lines = [
+    "SplitMate 結算摘要",
+    `待轉帳 ${settlements.length - completedCount} 筆｜已完成 ${completedCount} 筆`,
+    ...settlements.map(settlement => {
+      const completed = state.completedSettlements[settlementKey(settlement)];
+      return `• ${settlement.from} → ${settlement.to}：${money(settlement.amount)}（${completed ? "已轉帳" : "待轉帳"}）`;
+    })
+  ];
+
+  return lines.join("\n");
+}
+
+function renderSettlementSummary() {
+  settlementSummary.textContent = getSettlementSummary();
+  copySummaryMessage.textContent = "";
+  copySummaryMessage.classList.remove("success");
+}
+
+function copyTextFallback(text) {
+  const copyField = document.createElement("textarea");
+  copyField.value = text;
+  copyField.setAttribute("readonly", "");
+  copyField.style.position = "fixed";
+  copyField.style.opacity = "0";
+  document.body.append(copyField);
+
+  try {
+    copyField.select();
+    return document.execCommand("copy");
+  } finally {
+    copyField.remove();
+  }
+}
+
+async function copySettlementSummary() {
+  const summary = getSettlementSummary();
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(summary);
+      } catch {
+        if (!copyTextFallback(summary)) throw new Error("Clipboard copy command was rejected.");
+      }
+    } else {
+      if (!copyTextFallback(summary)) throw new Error("Clipboard copy command was rejected.");
+    }
+
+    copySummaryMessage.textContent = "已複製結算摘要，可以貼到群組分享。";
+    copySummaryMessage.classList.add("success");
+  } catch {
+    copySummaryMessage.textContent = "無法自動複製，請選取上方摘要文字後手動複製。";
+    copySummaryMessage.classList.remove("success");
+  }
 }
 
 function renderExpenses() {
@@ -811,12 +899,15 @@ function renderExpenses() {
 }
 
 function renderBalancesAndSettlements() {
+  renderSettlementSummary();
+
   if (state.members.length === 0) {
     balanceList.className = "balance-list empty-state";
     balanceList.textContent = "加入消費後，這裡會顯示每個人的收付款狀態";
     settlementList.className = "settlement-list empty-state";
     settlementList.textContent = "尚無需要結算的款項";
     settlementProgress.textContent = "0 / 0";
+    settlementProgress.classList.remove("complete");
     return;
   }
 
@@ -855,6 +946,7 @@ function renderBalancesAndSettlements() {
         ? "新增消費後，這裡會自動整理結算方式"
         : "目前帳目已結清 🎉";
     settlementProgress.textContent = "0 / 0";
+    settlementProgress.classList.remove("complete");
     return;
   }
 
@@ -864,6 +956,13 @@ function renderBalancesAndSettlements() {
 
   settlementProgress.textContent =
     `${completedCount} / ${settlements.length}`;
+  settlementProgress.classList.toggle(
+    "complete",
+    completedCount === settlements.length
+  );
+  if (completedCount === settlements.length) {
+    settlementProgress.textContent = "全部完成";
+  }
 
   settlementList.className = "settlement-list";
   settlementList.innerHTML = settlements.map(s => {
@@ -875,6 +974,7 @@ function renderBalancesAndSettlements() {
       <div class="settlement-row ${completed ? "completed" : ""}">
         <input class="settlement-check" type="checkbox"
           data-settlement-key="${escapeAttr(key)}"
+          aria-label="${completed ? "取消已轉帳" : "標記為已轉帳"}：${escapeAttr(s.from)} 轉給 ${escapeAttr(s.to)}"
           ${completed ? "checked" : ""} />
 
         <div class="settlement-main">
@@ -900,8 +1000,13 @@ function renderBalancesAndSettlements() {
     box.addEventListener("change", () => {
       const key = box.dataset.settlementKey;
 
-      if (box.checked) state.completedSettlements[key] = true;
-      else delete state.completedSettlements[key];
+      if (box.checked) {
+        state.completedSettlements[key] = true;
+        showMessage("已標記為已轉帳。", true);
+      } else {
+        delete state.completedSettlements[key];
+        showMessage("已取消已轉帳狀態。");
+      }
 
       saveState();
       renderBalancesAndSettlements();
@@ -977,6 +1082,7 @@ expenseAmount.addEventListener("input", updateTotals);
 serviceType.addEventListener("change", renderServiceControls);
 serviceValue.addEventListener("input", updateTotals);
 addExpenseBtn.addEventListener("click", addExpense);
+copySettlementBtn.addEventListener("click", copySettlementSummary);
 
 resetBtn.addEventListener("click", () => {
   const ok = confirm("確定要清除所有成員、消費與付款狀態嗎？");
