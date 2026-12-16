@@ -1,6 +1,7 @@
 * { box-sizing: border-box; }
 
 :root {
+  --content-width:1078px;
   --bg:#f2faff; --card:#fff; --text:#102b50; --muted:#496481;
   --line:#d5e5f7; --primary:#096ab6; --primary-soft:#dff3ff;
   --positive:#16835b; --positive-soft:#eaf8f1; --negative:#b53849;
@@ -20,7 +21,7 @@ button { cursor:pointer; }
 .topbar {
   position:sticky; top:0; z-index:20;
   display:flex; align-items:center; justify-content:space-between;
-  padding:18px max(24px,calc((100vw - 1120px)/2));
+  padding:18px max(16px,calc((100vw - var(--content-width))/2));
   background:rgba(242,250,255,.92); backdrop-filter:blur(14px);
   border-bottom:1px solid rgba(198,219,245,.8);
 }
@@ -34,7 +35,10 @@ button { cursor:pointer; }
 .brand-wrap h1 { margin:0; font-size:20px; }
 .brand-wrap p { margin:2px 0 0; color:var(--muted); font-size:12px; }
 
-.container { width:min(1120px,calc(100% - 32px)); margin:28px auto 48px; }
+.container {
+  width:min(var(--content-width),calc(100% - 32px));
+  margin:28px auto 48px;
+}
 
 .card {
   background:var(--card); border:1px solid var(--line);
@@ -349,7 +353,7 @@ footer {
 }
 @media (max-width:520px) {
   .topbar { padding:14px 16px; }
-  .container { width:min(100% - 20px,1120px); margin-top:14px; }
+  .container { width:min(100% - 20px,var(--content-width)); margin-top:14px; }
   .card { padding:18px; border-radius:18px; }
   .stepper { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:14px 0 12px; }
   .stepper-button { justify-content:center; padding:8px 6px; gap:6px; font-size:12px; }
