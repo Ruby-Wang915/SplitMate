@@ -197,8 +197,8 @@ function cssEscape(value) {
 
 function showMessage(message, ok=false) {
   formMessage.textContent = message;
-  formMessage.style.color = ok ? "#16835b" : "";
   formMessage.classList.toggle("success", Boolean(message && ok));
+  formMessage.classList.toggle("error", Boolean(message && !ok));
 }
 
 function addMember() {
